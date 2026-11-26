@@ -1,0 +1,71 @@
+name: Tuning variants
+
+# Manual run: Actions tab -> "Tuning variants" -> Run workflow.
+# Builds the 5800H tuning profile for several channel / hardware-gain
+# combinations. Each variant is a separate installable zip.
+
+on:
+  workflow_dispatch:
+    inputs:
+      sw_gain:
+        description: "Maximum software gain (reached at volume 100)"
+        default: "6.0"
+      volume:
+        description: "Default input volume 0-100"
+        default: "60"
+      knee:
+        description: "Soft limiter knee (lower = earlier saturation)"
+        default: "0.70"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.tag }}
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { tag: L_hw3, src: 1, hw: 3 }
+          - { tag: R_hw3, src: 2, hw: 3 }
+          - { tag: L_hw2, src: 1, hw: 2 }
+          - { tag: R_hw2, src: 2, hw: 2 }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Build
+        run: |
+          set -euo pipefail
+          DEFS="AMDMIC_PROFILE=2"
+          DEFS+=" AMDMIC_SOURCE_MODE=${{ matrix.src }}"
+          DEFS+=" AMDMIC_HARDWARE_GAIN=${{ matrix.hw }}"
+          DEFS+=" AMDMIC_INPUT_SOFTWARE_GAIN=${{ inputs.sw_gain || '6.0' }}f"
+          DEFS+=" AMDMIC_DEFAULT_VOLUME=${{ inputs.volume || '60' }}"
+          DEFS+=" AMDMIC_SOFT_LIMITER_KNEE=${{ inputs.knee || '0.70' }}f"
+          DEFS+=" AMDMIC_VARIANT=${{ matrix.tag }}"
+          echo "Defines: $DEFS"
+          xcodebuild -project AMDMicrophone.xcodeproj -scheme AMDMicrophone \
+            -configuration Release SYMROOT="$PWD/build" \
+            "GCC_PREPROCESSOR_DEFINITIONS=$DEFS" clean build
+
+      - name: Package
+        run: |
+          set -euo pipefail
+          pkg="dist/AMDMic-5800H-${{ matrix.tag }}"
+          mkdir -p "$pkg/Scripts"
+          ditto build/Release/AMDMicrophone.kext "$pkg/AMDMicrophoneContinuity.kext"
+          cp Scripts/install.sh Scripts/rollback.sh Scripts/check.sh "$pkg/Scripts/"
+          codesign --force --deep --sign - "$pkg/AMDMicrophoneContinuity.kext"
+          strings "$pkg/AMDMicrophoneContinuity.kext/Contents/MacOS/AMDMicrophone" \
+            | grep "ryzen-5800h-${{ matrix.tag }}"
+          (cd dist && ditto -c -k --sequesterRsrc --keepParent \
+            "AMDMic-5800H-${{ matrix.tag }}" "AMDMic-5800H-${{ matrix.tag }}.zip")
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AMDMic-5800H-${{ matrix.tag }}
+          path: dist/AMDMic-5800H-${{ matrix.tag }}.zip
