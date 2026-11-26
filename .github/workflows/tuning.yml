@@ -1,9 +1,5 @@
 name: Tuning variants
 
-# Manual run: Actions tab -> "Tuning variants" -> Run workflow.
-# Builds the 5800H tuning profile for several channel / hardware-gain
-# combinations. Each variant is a separate installable zip.
-
 on:
   workflow_dispatch:
     inputs:
