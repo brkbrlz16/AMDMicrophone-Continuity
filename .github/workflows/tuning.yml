@@ -24,10 +24,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { tag: L_hw3, src: 1, hw: 3 }
-          - { tag: R_hw3, src: 2, hw: 3 }
-          - { tag: L_hw2, src: 1, hw: 2 }
-          - { tag: R_hw2, src: 2, hw: 2 }
+          - { tag: A_hw3, src: 0, hw: 3 }
     steps:
       - uses: actions/checkout@v4
         with:
