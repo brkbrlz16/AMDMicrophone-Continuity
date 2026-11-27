@@ -70,10 +70,11 @@
 
 #elif AMDMIC_PROFILE == AMDMIC_PROFILE_RYZEN_5800H_TUNING
 
-// Experimental "loud" profile for a Ryzen 7 5800H laptop (Huawei MateBook 16).
+// Tuned profile for a Ryzen 7 5800H laptop (Huawei MateBook 16).
 // Same signal path as the 5500U profile (high-pass, linear volume, soft
-// limiter) but with more gain. Everything below can be overridden at build time
-// so one workflow can build a matrix of variants:
+// limiter) but with more gain. Tested defaults: average of both channels,
+// hardware gain 3, software gain 10, volume 100, limiter knee 0.70.
+// Everything below can still be overridden at build time:
 //   AMDMIC_SOURCE_MODE        0 average, 1 left, 2 right
 //   AMDMIC_HARDWARE_GAIN      0..3 (2-bit ACP_WOV_GAIN_CONTROL field)
 //   AMDMIC_INPUT_SOFTWARE_GAIN  maximum software gain (reached at volume 100)
@@ -81,23 +82,23 @@
 //   AMDMIC_SOFT_LIMITER_KNEE  lower = earlier, softer saturation
 //   AMDMIC_VARIANT            token appended to the profile name
 #ifndef AMDMIC_VARIANT
-#define AMDMIC_VARIANT base
+#define AMDMIC_VARIANT avg_hw3_sw10
 #endif
 #define AMDMIC_PROFILE_NAME "ryzen-5800h-" AMDMIC_STR(AMDMIC_VARIANT)
-#define AMDMIC_DEVICE_NAME "AMD Digital Microphone (Ryzen 5800H)"
-#define AMDMIC_DEVICE_SHORT_NAME "AMDMic Ryzen 5800H"
+#define AMDMIC_DEVICE_NAME "AMD Digital Microphone (Ryzen 7 5800H)"
+#define AMDMIC_DEVICE_SHORT_NAME "AMDMic Ryzen 7 5800H"
 #ifndef AMDMIC_SOURCE_MODE
-#define AMDMIC_SOURCE_MODE AMDMIC_SOURCE_LEFT
+#define AMDMIC_SOURCE_MODE AMDMIC_SOURCE_AVERAGE
 #endif
 #ifndef AMDMIC_HARDWARE_GAIN
 #define AMDMIC_HARDWARE_GAIN 3
 #endif
 #ifndef AMDMIC_DEFAULT_VOLUME
-#define AMDMIC_DEFAULT_VOLUME 60
+#define AMDMIC_DEFAULT_VOLUME 100
 #endif
 #define AMDMIC_USE_UPSTREAM_EXPANDER 0
 #ifndef AMDMIC_INPUT_SOFTWARE_GAIN
-#define AMDMIC_INPUT_SOFTWARE_GAIN 6.0f
+#define AMDMIC_INPUT_SOFTWARE_GAIN 10.0f
 #endif
 #ifndef AMDMIC_SOFT_LIMITER_KNEE
 #define AMDMIC_SOFT_LIMITER_KNEE 0.70f
