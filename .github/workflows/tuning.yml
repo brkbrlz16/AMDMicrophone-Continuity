@@ -19,7 +19,7 @@ permissions:
 jobs:
   build:
     name: ${{ matrix.tag }}
-    runs-on: macos-latest
+    runs-on: macos-26
     strategy:
       fail-fast: false
       matrix:
