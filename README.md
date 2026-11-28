@@ -1,4 +1,5 @@
 # AMDMicrophone Continuity
+## Below is the original README for 5500U profile and the generic one. For 5800H download the kext from my releases and follow the instructions there. Use at 100% input volume for the best results but you can lower it down if you think there is too much background hiss.
 
 [简体中文](README.zh-CN.md)
 
